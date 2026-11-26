@@ -29,15 +29,19 @@ docker compose up -d --build --wait
 
 首次启动时幂等载入演示数据。手动载入可运行 `docker compose exec -T backend python -m scripts.seed_demo`。常规停止可用 `docker compose down`。验收环境清理才加 `-v`，它会删除本项目的数据卷。
 
+## 合入核对
+
+两个班组从同一份检证资料各保存一份复演改动稿后，资料操作员在资料页面对现用资料发起合入。互不冲突的改动全部自动保留；同一条记录改出两种内容时形成冲突，由业务复核员核定；一份撤下必检项目（或车辆）而另一份新增相关回执时，也先形成冲突再定夺。核对期间现用资料若另有改动，可同步核对基准，仅受影响的冲突需重新确认。全部核定后一次性切换生效资料；切换同时提交的筛查批次，按受理时生效的整份资料快照执行，互不影响。
+
 ## 角色与交接
 
 演示账号共用口令 `Demo-DbWorkbench-2026`。
 
 | 登录名 | 角色 | 可执行操作 |
 |---|---|---|
-| operator | 资料操作员 | 登记业务资料、设置「复核时点（当日分钟）」、提交、查看和下载结果 |
-| reviewer | 业务复核员 | 查看执行证据、签署单次复核、下载交接单 |
-| viewer | 只读观察员 | 查看资料、执行结果及审计，下载证据 |
+| operator | 资料操作员 | 登记业务资料、发起合入、同步核对基准、切换生效资料、设置「复核时点（当日分钟）」、提交、查看和下载结果 |
+| reviewer | 业务复核员 | 核定合入冲突、查看执行证据、签署单次复核、下载交接单 |
+| viewer | 只读观察员 | 查看资料、合入方案、执行结果及审计，下载证据 |
 
 选用「YP-1124-早班」对应的演示资料，保存一份复演资料，再以默认参数 480 提交。worker 保存结果摘要、业务明细和 SHA-256。复核员登录后在「缺项交接单」签署。
 
@@ -50,7 +54,7 @@ docker compose up -d --build --wait
 | 数据库 | PostgreSQL 16 |
 | 后台执行 | Redis 通知、数据库持久任务队列和行锁、Python worker |
 
-从 `backend/src/domain/scenario.py` 修改业务入口和演示口径，运行 `docker compose up -d --build --wait` 查看变更。数据库表结构在 `backend/src/models` 和 `backend/migrations`，输入模型在 `backend/src/schemas`。业务页和请求接口在 `frontend/src/pages`、`frontend/src/api`。资料、执行、复核三个工作流实体各有独立表和 API；场景输入及结果保留在所属资料和批次中。
+从 `backend/src/domain/scenario.py` 修改业务入口和演示口径，运行 `docker compose up -d --build --wait` 查看变更。数据库表结构在 `backend/src/models` 和 `backend/migrations`，输入模型在 `backend/src/schemas`。业务页和请求接口在 `frontend/src/pages`、`frontend/src/api`。资料、执行、复核、合入四个工作流实体各有独立表和 API；场景输入及结果保留在所属资料和批次中。合入方案的三方计算在 `backend/src/domain/merge.py`，不依赖数据库，可用 `python3 -m unittest tests.test_merge -v`（在 `backend` 目录下）运行纯逻辑测试。
 
 角色枚举在 `backend/src/constants/roles.py`、`frontend/src/constants/roles.js`，用于服务端访问控制、账号初始化、前端导航与签署。批次状态在 `backend/src/constants/job_state.py`、`frontend/src/constants/states.js`，用于队列、状态 API、状态标记与轮询。登记、提交、完成和签署事件写入审计表。
 

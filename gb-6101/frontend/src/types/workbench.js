@@ -2,6 +2,7 @@
  * @typedef {{id:number, code:string, title:string, description:string, payload:Object, created_by:string}} Case
  * @typedef {{id:number, case_id:number, case_title:string, status:string, parameter:number, result:Object|null}} Run
  * @typedef {{run_id:number, actor:string, note:string, created_at:number}} Review
+ * @typedef {{id:number, code:string, case_id:number, status:string, conflict_total:number, decided:number, stale:boolean}} Merge
  */
 
 /** Reject a malformed configuration before rendering its navigation. */

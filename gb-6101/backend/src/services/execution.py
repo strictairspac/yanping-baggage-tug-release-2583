@@ -23,7 +23,10 @@ def service_one():
         task = db.execute(statement).mappings().first()
         if task is None:
             return False
-        payload = db.scalar(select(cases.c.payload).where(cases.c.id == task["case_id"]))
+        payload = task["payload"]
+        if payload is None:
+            # 快照列上线前已排队的批次，按受理资料当前内容执行。
+            payload = db.scalar(select(cases.c.payload).where(cases.c.id == task["case_id"]))
         try:
             result = scenario.run(payload, task["parameter"], db)
             output = {"status": JobState.DONE, "result": result, "digest": content_digest(result)}

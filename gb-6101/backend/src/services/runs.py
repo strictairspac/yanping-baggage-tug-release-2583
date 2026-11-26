@@ -7,11 +7,17 @@ from src.constants.job_state import JobState
 from src.domain.scenario import CONFIG
 from src.models.cases import cases
 from src.models.runs import runs
+from src.utils.serial import content_digest
 from . import audit, cases as case_service
 
 
 def query():
     return select(runs, cases.c.title.label("case_title")).join(cases, cases.c.id == runs.c.case_id)
+
+
+def listing():
+    columns = [column for column in runs.c if column.name != "payload"]
+    return select(*columns, cases.c.title.label("case_title")).join(cases, cases.c.id == runs.c.case_id)
 
 
 def get(db, run_id):
@@ -22,15 +28,16 @@ def get(db, run_id):
 
 
 def list_entries(db):
-    return [dict(row) for row in db.execute(query().order_by(runs.c.id.desc()).limit(100)).mappings()]
+    return [dict(row) for row in db.execute(listing().order_by(runs.c.id.desc()).limit(100)).mappings()]
 
 
 def enqueue(db, case_id, parameter, actor):
     if parameter > CONFIG["max_parameter"]:
         raise HTTPException(422, f"参数不能超过 {CONFIG['max_parameter']}")
-    case_service.get(db, case_id)
+    case = case_service.get(db, case_id)
     change = db.execute(insert(runs).values(
-        case_id=case_id, status=JobState.QUEUED, parameter=parameter, actor=actor, created_at=int(time())
+        case_id=case_id, status=JobState.QUEUED, parameter=parameter, actor=actor, created_at=int(time()),
+        payload=case["payload"], payload_digest=content_digest(case["payload"]),
     ))
     run_id = change.inserted_primary_key[0]
     audit.record(db, "enqueue", actor, "run", run_id)

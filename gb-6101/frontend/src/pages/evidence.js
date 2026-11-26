@@ -49,7 +49,9 @@ export async function evidencePage(config, user, route) {
     pageHeading(config.modules[3], run.case_title, button),
     issue, options,
     el("section", {class: "feature evidence-summary"}, el("div", {}, el("h2", {}, "批次判定"), el("p", {}, run.result.summary)),
-      el("details", {}, el("summary", {}, "证据摘要"), el("code", {}, run.digest))),
+      el("aside", {}, el("h3", {}, "受理时资料快照"), el("p", {}, run.payload_digest ? "整份资料按受理时内容执行" : "旧批次无快照")),
+      el("details", {}, el("summary", {}, "证据摘要"), el("code", {}, run.digest)),
+      run.payload_digest ? el("details", {}, el("summary", {}, "资料快照摘要"), el("code", {}, run.payload_digest)) : null),
     el("dl", {class: "metrics"}, Object.entries(run.result.metrics).map(([label, value]) =>
       el("div", {}, el("dt", {}, label), el("dd", {}, cell(value))))),
     section("业务结果明细", run.result.rows.length ? resultTable(run.result.rows) : empty("此批次无明细。")),

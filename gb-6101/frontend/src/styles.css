@@ -98,6 +98,18 @@ td a[aria-current=true] { font-weight: 750; }
 .evidence select { width: fit-content; max-width: 100%; }
 .signature { border-left: .2rem solid var(--accent); padding-left: .85rem; }
 .signature p { margin: .35rem 0; overflow-wrap: anywhere; }
+.merge-block { display: grid; gap: 1rem; }
+.merge-open, .decide-form { display: grid; gap: .85rem; margin: 1rem 0; }
+.merge-open { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); align-items: end; }
+.merge-head { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; align-items: baseline; }
+.merge-detail { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.conflict-card { border: 1px solid var(--rule); border-radius: var(--radius); padding: .9rem; background: var(--paper); }
+.conflict-card > p { margin-bottom: .5rem; }
+.merge-options { margin: 0; padding-left: 1.2rem; }
+.merge-option { display: flex; gap: .55rem; align-items: baseline; padding: .3rem 0; }
+.merge-option input { width: auto; }
+.merge-stale { border-left: .2rem solid var(--signal); background: var(--tint); padding: .55rem .8rem; }
+.merge-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
 @media (max-width: 1050px) {
   .shell { grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr); }
   .split { grid-template-columns: 1fr; }

@@ -18,3 +18,4 @@ class RunEntry(BaseModel):
     result: dict | None
     failure: str | None
     digest: str | None
+    payload_digest: str | None
